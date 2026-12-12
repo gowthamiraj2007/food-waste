@@ -11,7 +11,9 @@ SharePlate is a full-stack food redistribution platform that connects food donor
 - Socket.IO notification support
 - Leaflet dependencies and OpenStreetMap-ready coordinates
 - Recharts platform analytics
-- Responsive premium landing page
+- Responsive community-focused design with a custom food-share illustration pattern
+- Donor portion estimator using a clearly disclosed 0.4 kg per portion assumption
+- NGO food search, category filters, and expiry-priority labels
 
 ## Run locally
 
@@ -42,6 +44,8 @@ Open `http://localhost:5173`.
 - `POST /api/auth/login`
 - `GET /api/auth/me`
 - `GET|POST /api/donations`
+- `GET /api/donations/public`
+- `GET /api/stats`
 - `GET|PUT|DELETE /api/donations/:id`
 - `GET|POST /api/reservations`
 - `PUT /api/reservations/:id`

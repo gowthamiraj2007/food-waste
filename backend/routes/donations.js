@@ -36,8 +36,14 @@ router.get('/', protect, async (req, res, next) => {
 router.post('/', protect, authorize('DONOR'), upload.single('image'), async (req, res, next) => {
   try {
     const body = req.body;
-    if (!body.foodName || !body.description || !body.category || !body.quantity || !body.expiryTime || !body.pickupAddress) return res.status(400).json({ message: 'Missing required donation fields' });
-    if (new Date(body.expiryTime) <= new Date()) return res.status(400).json({ message: 'Expiry time must be in the future' });
+    if (!body.foodName || !body.description || !body.category || !body.quantity || !body.preparationTime || !body.expiryTime || !body.pickupAddress) return res.status(400).json({ message: 'Missing required donation fields' });
+    const now = Date.now();
+    const preparationTime = new Date(body.preparationTime).getTime();
+    const expiryTime = new Date(body.expiryTime).getTime();
+    if (!Number.isFinite(preparationTime) || !Number.isFinite(expiryTime)) return res.status(400).json({ message: 'Enter valid preparation and expiry date-times' });
+    if (preparationTime > now) return res.status(400).json({ message: 'Preparation time cannot be in the future' });
+    if (expiryTime <= now) return res.status(400).json({ message: 'Expiry time must be in the future' });
+    if (expiryTime <= preparationTime) return res.status(400).json({ message: 'Expiry time must be later than preparation time' });
     const donation = await Donation.create({
       ...body,
       quantity: Number(body.quantity),

@@ -106,3 +106,128 @@ body{
 @keyframes spin{to{transform:rotate(360deg)}}
 
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* A more welcoming, everyday community feel. */
+body{
+  background:#fbfaf4;
+  background-image:linear-gradient(180deg,rgba(251,250,244,.97),rgba(251,250,244,.97)),url('https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1600&q=65');
+  background-attachment:fixed;
+}
+.nav{
+  position:relative;
+  background:#fbfaf4;
+  backdrop-filter:none;
+  border-bottom:1px solid #e8e8dc;
+}
+.hero-section{
+  min-height:590px;
+  border-radius:0 0 24px 24px;
+  background:linear-gradient(90deg,rgba(251,250,244,.96),rgba(251,250,244,.82)),url('https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=1500&q=65') center/cover;
+}
+.hero-copy h1{font-size:64px}
+.hero-art>img{
+  border-radius:50%;
+  animation:gentleFloat 8s ease-in-out infinite;
+}
+.lime-orbit{border-style:dashed;animation:none}
+.float-card{box-shadow:0 8px 20px rgba(40,56,42,.12);animation:none}
+.float-card.saved{animation:none}
+.stats-strip{box-shadow:0 10px 24px rgba(32,90,58,.12);border-radius:14px}
+.section{padding-top:76px;padding-bottom:76px}
+.steps article,.food-card,.panel,.stat-grid article{
+  box-shadow:0 4px 14px rgba(44,72,54,.05);
+}
+.steps article:hover,.food-card:hover,.panel:hover,.stat-grid article:hover{
+  transform:translateY(-3px);
+  box-shadow:0 9px 22px rgba(44,72,54,.09);
+}
+.food-section{
+  background:linear-gradient(rgba(242,245,233,.96),rgba(242,245,233,.96)),url('https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1600&q=65') center/cover;
+}
+.about-grid>img{box-shadow:10px 10px 0 #edf1d9}
+.cta{box-shadow:0 10px 25px rgba(32,90,58,.12)}
+.cta::after{display:none}
+.auth-visual::after{display:none}
+.auth-form-wrap{background:#fbfaf4}
+.dashboard{background:#f6f7f1}
+.stat-grid article:nth-child(n){animation:slideUp .35s both}
+@keyframes slideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(max-width:600px){.hero-copy h1{font-size:43px}.section{padding-block:58px}}
+.trust-icon{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#edf3df;color:var(--green)}
+.image-placeholder{width:100%;height:100%;background:#eef1e6;color:#788675;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:12px}
+.food-empty{background:rgba(255,255,255,.55);border-radius:14px}
+body{
+  background-color:#faf9f1;
+  background-image:
+    url('/shareplate-pattern.svg'),
+    radial-gradient(ellipse at 8% 12%,rgba(145,174,90,.13),transparent 25rem),
+    radial-gradient(ellipse at 92% 38%,rgba(203,171,97,.10),transparent 28rem),
+    radial-gradient(ellipse at 16% 78%,rgba(74,126,82,.08),transparent 24rem);
+  background-size:220px 220px,auto,auto,auto;
+  background-attachment:fixed,fixed,fixed,fixed;
+}
+.hero-section{
+  overflow:hidden;
+  isolation:isolate;
+  background:
+    url('/shareplate-pattern.svg'),
+    linear-gradient(112deg,#fbfaf4 5%,#f4f4e8 52%,#e9efda 100%);
+  background-size:220px 220px,cover;
+}
+.hero-section::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:610px;
+  height:610px;
+  right:-90px;
+  top:12px;
+  border-radius:48% 52% 43% 57%/50% 42% 58% 50%;
+  background:
+    radial-gradient(circle at 50% 50%,rgba(183,216,75,.22) 0 43%,transparent 43.5%),
+    radial-gradient(circle at 50% 50%,rgba(32,90,58,.045) 0 63%,transparent 63.5%);
+  transform:rotate(-12deg);
+}
+.food-section{
+  background:
+    url('/shareplate-pattern.svg'),
+    linear-gradient(135deg,#f1f5e8,#edf1df);
+  background-size:220px 220px,cover;
+}
+@media(max-width:900px){.hero-section::before{width:430px;height:430px;right:calc(50% - 215px);top:45%}}
+.estimate-section{
+  max-width:1132px;
+  display:grid;
+  grid-template-columns:1fr .8fr;
+  align-items:center;
+  gap:55px;
+  margin:16px auto;
+  padding:44px;
+  border:1px solid #e5e9d8;
+  border-radius:22px;
+  background:linear-gradient(125deg,#f3f5e9,#fffdf5);
+}
+.estimate-copy h2{font-family:'Playfair Display',serif;font-size:38px;line-height:1.15;margin:15px 0}
+.estimate-copy p{color:#69766a;line-height:1.7;max-width:490px}
+.estimate-card{padding:22px;background:#fff;border:1px solid #e7eadf;border-radius:16px;box-shadow:0 10px 24px rgba(37,71,45,.07)}
+.estimate-card>label{display:block;font-size:13px;font-weight:700;margin-bottom:8px}
+.weight-input{display:flex;align-items:center;border:1px solid #dfe5d6;border-radius:9px;overflow:hidden}
+.weight-input input{flex:1;min-width:0;border:0;padding:12px;background:transparent;color:#183126}
+.weight-input input:focus{outline:2px solid #b7d84b55}
+.weight-input span{padding:0 13px;color:#71806f;font-weight:700}
+.estimate-result{display:flex;align-items:center;justify-content:space-between;padding:15px 0 10px}
+.estimate-result span{color:#68756b;font-size:14px}
+.estimate-result b{font-family:'Playfair Display',serif;color:var(--green);font-size:30px}
+.estimate-card>small{display:block;color:#879087;font-size:11px;line-height:1.5}
+.estimate-cta{width:100%;margin-top:16px}
+.food-filters{display:flex;gap:12px;margin:6px 0 18px}
+.search-field{flex:1;min-width:0;display:flex;align-items:center;gap:9px;padding:0 12px;border:1px solid #dfe5d6;border-radius:9px;color:#71806f}
+.search-field input{width:100%;padding:11px 0;border:0;outline:0;background:transparent;color:#183126}
+.food-filters select{min-width:175px;padding:10px 12px;border:1px solid #dfe5d6;border-radius:9px;background:#fff;color:#183126}
+.match-count{font-size:12px;color:#75816f}
+.food-image{position:relative}
+.expiry-label{position:absolute;right:12px;top:12px;border-radius:20px;padding:6px 9px;background:#edf5df;color:#55792f;font-size:10px;font-weight:800}
+.expiry-label.soon{background:#fff0d6;color:#966d21}
+@media(max-width:900px){.estimate-section{margin-inline:24px;grid-template-columns:1fr;gap:22px}}
+@media(max-width:600px){.estimate-section{padding:25px;margin-inline:16px}.estimate-copy h2{font-size:31px}.food-filters{flex-direction:column}.food-filters select{min-width:0;width:100%}}
+.date-hint{font-weight:400;color:#788477;font-size:11px;line-height:1.45}

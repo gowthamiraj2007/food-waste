@@ -5,16 +5,43 @@ const http = require('http');
 const mongoose = require('mongoose');
 const { Server } = require('socket.io');
 const cron = require('node-cron');
+const requireDatabase = require('./middleware/requireDatabase');
 
 const Donation = require('./models/Donation');
+const User = require('./models/User');
 const Notification = require('./models/Notification');
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server, { cors: { origin: process.env.CLIENT_URL || 'http://localhost:5173', credentials: true } });
+const developmentOrigins = process.env.NODE_ENV === 'production' ? [] : [
+  'http://localhost:5173',
+  'http://localhost:5174',
+  'http://127.0.0.1:5173',
+  'http://127.0.0.1:5174'
+];
+const allowedOrigins = [
+  ...(process.env.CLIENT_URL || 'http://localhost:5173').split(',').map((origin) => origin.trim()),
+  ...developmentOrigins
+];
+const corsOptions = {
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    return callback(new Error('Origin is not allowed by CORS'));
+  },
+  credentials: true
+};
+const io = new Server(server, { cors: corsOptions });
 
-app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173', credentials: true }));
+app.use(cors(corsOptions));
 app.use(express.json({ limit: '10mb' }));
+
+app.use('/api/auth', requireDatabase);
+app.use('/api/donations', requireDatabase);
+app.use('/api/reservations', requireDatabase);
+app.use('/api/pickups', requireDatabase);
+app.use('/api/notifications', requireDatabase);
+app.use('/api/admin', requireDatabase);
+app.use('/api/stats', requireDatabase);
 
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/donations', require('./routes/donations'));
@@ -24,6 +51,17 @@ app.use('/api/notifications', require('./routes/notifications'));
 app.use('/api/admin', require('./routes/admin'));
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok', mongo: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected' }));
+app.get('/api/stats', async (req, res, next) => {
+  try {
+    const [donations, completed, donors, ngos] = await Promise.all([
+      Donation.countDocuments(),
+      Donation.countDocuments({ status: 'COMPLETED' }),
+      User.countDocuments({ role: 'DONOR', isActive: true }),
+      User.countDocuments({ role: 'NGO', isActive: true })
+    ]);
+    res.json({ donations, completed, donors, ngos });
+  } catch (error) { next(error); }
+});
 
 app.use((err, req, res, next) => {
   console.error(err);

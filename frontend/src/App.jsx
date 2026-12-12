@@ -1,17 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
-import { Bell, Bike, ChevronRight, HeartHandshake, Leaf, LogOut, MapPin, Menu, PackageCheck, Search, ShieldCheck, Utensils, X } from 'lucide-react';
+import { Bell, Bike, ChevronRight, HeartHandshake, Leaf, LogOut, MapPin, Menu, PackageCheck, Scale, Search, ShieldCheck, Utensils, X } from 'lucide-react';
 import { MapContainer, Marker, Popup, TileLayer } from 'react-leaflet';
 import { BarChart, Bar, PieChart, Pie, Cell, ResponsiveContainer, XAxis, Tooltip } from 'recharts';
 import { io } from 'socket.io-client';
 import api from './services/api';
 import { useAuth } from './context/AuthContext.jsx';
-
-const demoFoods = [
-  { _id: 'demo1', foodName: 'Fresh Vegetable Rice', category: 'Cooked Meal', quantity: 25, unit: 'plates', pickupAddress: 'Indiranagar Community Kitchen', expiryTime: new Date(Date.now()+4*3600000), image: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=800&q=80' },
-  { _id: 'demo2', foodName: 'Assorted Bakery Packs', category: 'Bakery', quantity: 40, unit: 'packets', pickupAddress: 'MG Road Bakery Hub', expiryTime: new Date(Date.now()+8*3600000), image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80' },
-  { _id: 'demo3', foodName: 'Farm Fresh Fruit Boxes', category: 'Fruit', quantity: 18, unit: 'kg', pickupAddress: 'Koramangala Market', expiryTime: new Date(Date.now()+28*3600000), image: 'https://images.unsplash.com/photo-1619566636858-adf3ef4640b1?auto=format&fit=crop&w=800&q=80' }
-];
 
 function Logo() {
   return <button className="brand" onClick={() => window.scrollTo({top:0,behavior:'smooth'})}><span className="brand-mark"><Leaf size={20} /></span><span>SharePlate</span></button>;
@@ -47,8 +41,19 @@ function Header({ dashboard = false }) {
 
 function Landing() {
   const navigate = useNavigate();
-  const [foods, setFoods] = useState(demoFoods);
-  useEffect(() => { api.get('/donations/public').then(({data}) => { if (data.length) setFoods(data); }).catch(() => {}); }, []);
+  const [foods, setFoods] = useState([]);
+  const [stats, setStats] = useState(null);
+  const [foodsLoading, setFoodsLoading] = useState(true);
+  const [foodsError, setFoodsError] = useState(false);
+  const [foodWeight, setFoodWeight] = useState('');
+  const estimatedMeals = foodWeight === '' ? null : Math.floor(Math.round(Number(foodWeight) * 1000) / 400);
+  useEffect(() => {
+    api.get('/donations/public')
+      .then(({data}) => setFoods(data))
+      .catch(() => setFoodsError(true))
+      .finally(() => setFoodsLoading(false));
+    api.get('/stats').then(({data}) => setStats(data)).catch(() => setStats(null));
+  }, []);
   return <>
     <Header />
     <main>
@@ -58,29 +63,38 @@ function Landing() {
           <h1>Good Food Deserves<br/><em>a Second Chance.</em></h1>
           <p>Connect surplus food with people who need it. Reduce food waste, support communities, and make every meal count.</p>
           <div className="hero-actions"><button className="btn" onClick={() => navigate('/register?role=DONOR')}>Donate Food <ChevronRight size={17}/></button><button className="btn outline" onClick={() => document.querySelector('#food')?.scrollIntoView({behavior:'smooth'})}>Find Food</button></div>
-          <div className="trust"><div className="avatars"><span>AG</span><span>NM</span><span>RK</span></div><div><b>2,400+ people</b><small>already making an impact</small></div></div>
+          <div className="trust"><span className="trust-icon"><HeartHandshake size={20}/></span><div><b>For local communities</b><small>Connecting donors, NGOs, and volunteers</small></div></div>
         </div>
         <div className="hero-art">
           <div className="lime-orbit"></div>
-          <img src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=85" alt="Fresh food bowl"/>
-          <div className="float-card rescue"><span className="float-icon"><HeartHandshake/></span><div><b>12 meals</b><small>rescued this week</small></div></div>
-          <div className="float-card saved"><Leaf/><div><b>48 kg</b><small>food saved</small></div></div>
+          <img src="https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=900&q=85" alt="Indian vegetarian thali"/>
+          <div className="float-card rescue"><span className="float-icon"><HeartHandshake/></span><div><b>Share food, spread hope</b><small>Good food deserves another table</small></div></div>
         </div>
       </section>
       <section className="stats-strip">
-        {[['1,284','Food donations'],['9,850','Meals redistributed'],['640','Registered donors'],['86','Partner NGOs']].map(([n,l]) => <div key={l}><b>{n}</b><span>{l}</span></div>)}
+        {[[stats?.donations,'Food donations'],[stats?.completed,'Completed donations'],[stats?.donors,'Registered donors'],[stats?.ngos,'Partner NGOs']].map(([n,l]) => <div key={l}><b>{n == null ? '—' : n.toLocaleString()}</b><span>{l}</span></div>)}
       </section>
       <section className="section" id="how"><span className="eyebrow">Simple &amp; impactful</span><h2>From surplus to support in three steps</h2><div className="steps">
         {[['01','Donate Surplus Food','Share your food details and pickup location.','Package'],['02','Connect Nearby','NGOs discover and reserve your donation.','HeartHandshake'],['03','Deliver with Care','Volunteers ensure safe delivery to those in need.','Bike']].map(([n,t,d,icon]) => <article key={n}><span className="step-num">{n}</span><div className="step-icon">{icon==='Bike'?<Bike/>:icon==='HeartHandshake'?<HeartHandshake/>:<PackageCheck/>}</div><h3>{t}</h3><p>{d}</p></article>)}
       </div></section>
       <section className="section" id="about"><div className="about-grid"><img src="https://images.unsplash.com/photo-1593113646773-028c64a8f1b8?auto=format&fit=crop&w=900&q=80" alt="Volunteers"/><div><span className="eyebrow">Our purpose</span><h2>Every meal matters. Every person counts.</h2><p>SharePlate turns extra food into hope. We connect verified donors with local NGOs and caring volunteers through one simple, transparent platform.</p><div className="impact-pill"><ShieldCheck/><div><b>Safe &amp; accountable</b><small>Every donation is tracked from pickup to delivery.</small></div></div></div></div></section>
+      <section className="section estimate-section" aria-labelledby="estimate-heading">
+        <div className="estimate-copy"><span className="eyebrow"><Scale size={15}/> Plan your donation</span><h2 id="estimate-heading">A little extra can go a long way.</h2><p>Estimate how many meal portions your surplus might provide. Use this as a planning guide, not an impact claim.</p></div>
+        <div className="estimate-card">
+          <label htmlFor="food-weight">Surplus food weight</label>
+          <div className="weight-input"><input id="food-weight" type="number" min="0.1" step="0.1" placeholder="Enter kilograms" value={foodWeight} onChange={(event) => setFoodWeight(event.target.value)}/><span>kg</span></div>
+          <div className="estimate-result"><span>Estimated portions</span><b>{estimatedMeals === null ? '—' : estimatedMeals}</b></div>
+          <small>Estimate uses 0.4 kg per portion. Actual servings vary by food type and serving size.</small>
+          <button className="btn estimate-cta" onClick={() => navigate('/register?role=DONOR')}>Share surplus food <ChevronRight size={16}/></button>
+        </div>
+      </section>
       <section className="section food-section" id="food"><div className="section-heading"><div><span className="eyebrow">Available near you</span><h2>Fresh opportunities to help</h2></div><button className="btn outline" onClick={() => navigate('/login')}>View all <ChevronRight size={16}/></button></div><div className="food-grid">{foods.slice(0,3).map(food => <article className="food-card" key={food._id}>
-        <div className="food-image"><img src={food.image || 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=600&q=80'} alt={food.foodName}/><span className="category">{food.category}</span></div>
+        <div className="food-image">{food.image ? <img src={food.image} alt={food.foodName}/> : <div className="image-placeholder"><Utensils/><span>Photo not provided</span></div>}<span className="category">{food.category}</span></div>
         <div className="food-body"><h3>{food.foodName}</h3><p><MapPin size={15}/>{food.pickupAddress}</p><div className="food-meta"><span><b>{food.quantity} {food.unit}</b><small>Available</small></span><span><b>{Math.max(1,Math.round((new Date(food.expiryTime)-Date.now())/3600000))}h</b><small>Until expiry</small></span></div><button className="btn card-btn" onClick={() => navigate('/login')}>Reserve Food</button></div>
-      </article>)}</div></section>
+      </article>)}</div>{foodsLoading&&<div className="empty food-empty"><p>Loading available donations…</p></div>}{foodsError&&<div className="empty food-empty"><Utensils/><h3>Donations are temporarily unavailable</h3><p>Please try again shortly.</p></div>}{!foodsLoading&&!foodsError&&foods.length===0&&<div className="empty food-empty"><Utensils/><h3>No food donations available yet</h3><p>New donations will appear here when someone shares surplus food.</p></div>}</section>
       <section className="cta"><div><span className="eyebrow light">Make a difference today</span><h2>Turn your surplus into someone’s smile.</h2></div><button className="btn cream" onClick={() => navigate('/register')}>Join SharePlate <ChevronRight size={17}/></button></section>
     </main>
-    <footer><div className="footer-brand"><Logo/><p>Good food belongs at the table, not in the bin.</p></div><div><b>Explore</b><a href="#about">About</a><a href="#how">How it works</a></div><div><b>For partners</b><button onClick={()=>navigate('/register?role=DONOR')}>Become a donor</button><button onClick={()=>navigate('/register?role=NGO')}>Register NGO</button></div><div><b>Contact</b><p>hello@shareplate.org</p><p>+91 98765 43210</p></div></footer>
+    <footer><div className="footer-brand"><Logo/><p>Good food belongs at the table, not in the bin.</p></div><div><b>Explore</b><a href="#about">About</a><a href="#how">How it works</a></div><div><b>For partners</b><button onClick={()=>navigate('/register?role=DONOR')}>Become a donor</button><button onClick={()=>navigate('/register?role=NGO')}>Register NGO</button></div></footer>
   </>;
 }
 
@@ -90,15 +104,16 @@ function AuthPage({ mode }) {
   const roleFromUrl = new URLSearchParams(window.location.search).get('role');
   const [form, setForm] = useState({ name:'',email:'',phone:'',password:'',confirmPassword:'',role:roleFromUrl||'DONOR',address:'' });
   const [error,setError]=useState('');
+  const [submitting,setSubmitting]=useState(false);
   if (user) return <Navigate to={`/dashboard/${user.role.toLowerCase()}`}/>;
-  const submit = async e => { e.preventDefault(); setError(''); try { const u = mode==='login'?await login(form.email,form.password):await register(form); navigate(`/dashboard/${u.role.toLowerCase()}`); } catch(err){setError(err.response?.data?.message||'Unable to continue');} };
+  const submit = async e => { e.preventDefault(); setError(''); setSubmitting(true); try { const u = mode==='login'?await login(form.email,form.password):await register(form); navigate(`/dashboard/${u.role.toLowerCase()}`); } catch(err){setError(err.response?.data?.message||'Unable to continue');} finally {setSubmitting(false)} };
   return <div className="auth-page"><div className="auth-visual"><Logo/><div><span className="eyebrow light">Welcome to SharePlate</span><h2>Small acts.<br/>Real impact.</h2><p>Join a community making sure good food reaches people, not landfills.</p></div></div><div className="auth-form-wrap"><button className="back-link" onClick={()=>navigate('/')}>← Back to home</button><form className="auth-form" onSubmit={submit}><h1>{mode==='login'?'Welcome back':'Create your account'}</h1><p>{mode==='login'?'Continue making a difference':'Choose your role and join the movement'}</p>{error&&<div className="error">{error}</div>}
     {mode==='register'&&<><label>Full name<input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/></label><label>Phone number<input required value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})}/></label></>}
     <label>Email address<input type="email" required value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/></label>
     {mode==='register'&&<label>Address<input value={form.address} onChange={e=>setForm({...form,address:e.target.value})}/></label>}
     <label>Password<input type="password" required value={form.password} onChange={e=>setForm({...form,password:e.target.value})}/></label>
     {mode==='register'&&<><label>Confirm password<input type="password" required value={form.confirmPassword} onChange={e=>setForm({...form,confirmPassword:e.target.value})}/></label><label>I am joining as<select value={form.role} onChange={e=>setForm({...form,role:e.target.value})}><option value="DONOR">Food Donor</option><option value="NGO">NGO / Receiver</option><option value="VOLUNTEER">Volunteer</option></select></label></>}
-    <button className="btn auth-submit">{mode==='login'?'Log in':'Create account'} <ChevronRight size={17}/></button><p className="switch">{mode==='login'?<>New to SharePlate? <button type="button" onClick={()=>navigate('/register')}>Create account</button></>:<>Already have an account? <button type="button" onClick={()=>navigate('/login')}>Log in</button></>}</p>
+    <button className="btn auth-submit" disabled={submitting}>{submitting?(mode==='login'?'Signing in…':'Creating account…'):(mode==='login'?'Log in':'Create account')} {!submitting&&<ChevronRight size={17}/>}</button><p className="switch">{mode==='login'?<>New to SharePlate? <button type="button" onClick={()=>navigate('/register')}>Create account</button></>:<>Already have an account? <button type="button" onClick={()=>navigate('/login')}>Log in</button></>}</p>
   </form></div></div>;
 }
 
@@ -141,7 +156,22 @@ function AddDonation() {
   const navigate=useNavigate();
   const [form,setForm]=useState({foodName:'',description:'',category:'Cooked Meal',quantity:'',unit:'plates',preparationTime:'',expiryTime:'',pickupAddress:'',latitude:'12.9716',longitude:'77.5946',image:''});
   const [error,setError]=useState(''); const [success,setSuccess]=useState('');
-  const submit=async e=>{e.preventDefault();setError('');const fd=new FormData();Object.entries(form).forEach(([k,v])=>fd.append(k,v));try{await api.post('/donations',fd,{headers:{'Content-Type':'multipart/form-data'}});setSuccess('Donation published successfully!');setTimeout(()=>navigate('/dashboard/donor'),800)}catch(err){setError(err.response?.data?.message||'Could not publish donation')}};
+  const currentDateTime=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
+  const handleInvalidDate=event=>{event.preventDefault();setError('Choose both a date and a time for preparation and expiry.');};
+  const submit=async e=>{
+    e.preventDefault();
+    setError('');
+    const preparationTime=new Date(form.preparationTime).getTime();
+    const expiryTime=new Date(form.expiryTime).getTime();
+    const now=Date.now();
+    if(!Number.isFinite(preparationTime)||!Number.isFinite(expiryTime)){setError('Choose both a date and a time for preparation and expiry.');return;}
+    if(preparationTime>now){setError('Preparation time cannot be in the future.');return;}
+    if(expiryTime<=now){setError('Expiry time must be in the future.');return;}
+    if(expiryTime<=preparationTime){setError('Expiry time must be later than preparation time.');return;}
+    const fd=new FormData();Object.entries(form).forEach(([k,v])=>fd.append(k,v));
+    try{await api.post('/donations',fd,{headers:{'Content-Type':'multipart/form-data'}});setSuccess('Donation published successfully!');setTimeout(()=>navigate('/dashboard/donor'),800)}
+    catch(err){setError(err.response?.data?.message||'Could not publish donation')}
+  };
   return <DashShell><div className="page-title"><div><span>Donor workspace</span><h1>Add a donation</h1></div></div><form className="panel form-grid" onSubmit={submit}>
     {error&&<div className="error span2">{error}</div>}{success&&<div className="success span2">{success}</div>}
     <label>Food name<input required value={form.foodName} onChange={e=>setForm({...form,foodName:e.target.value})}/></label>
@@ -149,8 +179,8 @@ function AddDonation() {
     <label className="span2">Description<textarea required value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></label>
     <label>Quantity<input type="number" min="0.1" step="0.1" required value={form.quantity} onChange={e=>setForm({...form,quantity:e.target.value})}/></label>
     <label>Unit<select value={form.unit} onChange={e=>setForm({...form,unit:e.target.value})}><option>kg</option><option>plates</option><option>packets</option></select></label>
-    <label>Preparation time<input type="datetime-local" required value={form.preparationTime} onChange={e=>setForm({...form,preparationTime:e.target.value})}/></label>
-    <label>Expiry time<input type="datetime-local" required value={form.expiryTime} onChange={e=>setForm({...form,expiryTime:e.target.value})}/></label>
+    <label>Preparation date &amp; time<input type="datetime-local" step="60" max={currentDateTime} required value={form.preparationTime} onInvalid={handleInvalidDate} onChange={e=>{setError('');setForm({...form,preparationTime:e.target.value})}}/><small className="date-hint">Choose a complete date and time. It cannot be in the future.</small></label>
+    <label>Expiry date &amp; time<input type="datetime-local" step="60" min={currentDateTime} required value={form.expiryTime} onInvalid={handleInvalidDate} onChange={e=>{setError('');setForm({...form,expiryTime:e.target.value})}}/><small className="date-hint">Choose a future date and time, after preparation.</small></label>
     <label className="span2">Pickup address<input required value={form.pickupAddress} onChange={e=>setForm({...form,pickupAddress:e.target.value})}/></label>
     <label>Latitude<input type="number" step="any" value={form.latitude} onChange={e=>setForm({...form,latitude:e.target.value})}/></label>
     <label>Longitude<input type="number" step="any" value={form.longitude} onChange={e=>setForm({...form,longitude:e.target.value})}/></label>
@@ -161,10 +191,26 @@ function AddDonation() {
 
 function NgoDashboard() {
   const [foods,setFoods]=useState([]); const [reservations,setReservations]=useState([]);
+  const [search,setSearch]=useState('');
+  const [category,setCategory]=useState('');
   useEffect(()=>{api.get('/donations/public').then(({data})=>setFoods(data)).catch(()=>{});api.get('/reservations').then(({data})=>setReservations(data)).catch(()=>{});},[]);
   const reserve=async id=>{try{await api.post('/reservations',{donationId:id});setFoods(old=>old.filter(f=>f._id!==id));const {data}=await api.get('/reservations');setReservations(data)}catch(err){alert(err.response?.data?.message||'Unable to reserve')}};
+  const filteredFoods=foods.filter(food=>{
+    const matchesText=`${food.foodName} ${food.pickupAddress}`.toLowerCase().includes(search.trim().toLowerCase());
+    return matchesText&&(!category||food.category===category);
+  });
   return <DashShell><div className="page-title"><div><span>NGO workspace</span><h1>Available food</h1></div></div><StatCards cards={[['Available',foods.length,<Utensils/>],['Reserved',reservations.filter(r=>r.reservationStatus==='RESERVED').length,<HeartHandshake/>],['Completed',reservations.filter(r=>r.reservationStatus==='COMPLETED').length,<PackageCheck/>],['Active volunteers',reservations.filter(r=>r.volunteerId).length,<Bike/>]]}/>
-    <section className="panel"><div className="panel-title"><h2>Nearby donations</h2></div><div className="food-grid dashboard-food">{foods.map(food=><article className="food-card" key={food._id}><div className="food-image"><img src={food.image||'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=600&q=80'} alt={food.foodName}/><span className="category">{food.category}</span></div><div className="food-body"><h3>{food.foodName}</h3><p><MapPin size={15}/>{food.pickupAddress}</p><div className="food-meta"><span><b>{food.quantity} {food.unit}</b><small>Available</small></span><span><b>{Math.max(1,Math.round((new Date(food.expiryTime)-Date.now())/3600000))}h</b><small>Expiry</small></span></div><button className="btn card-btn" onClick={()=>reserve(food._id)}>Reserve pickup</button></div></article>)}</div>{!foods.length&&<div className="empty"><Utensils/><h3>No available donations</h3><p>Check back as soon as nearby donors publish food.</p></div>}</section>
+    <section className="panel"><div className="panel-title"><h2>Find a nearby donation</h2><span className="match-count">{filteredFoods.length} available</span></div>
+      <div className="food-filters"><label className="search-field"><Search size={17}/><input aria-label="Search food or pickup location" placeholder="Search food or pickup location" value={search} onChange={event=>setSearch(event.target.value)}/></label>
+        <select aria-label="Filter by food category" value={category} onChange={event=>setCategory(event.target.value)}><option value="">All categories</option><option>Cooked Meal</option><option>Bakery</option><option>Vegetables</option><option>Fruit</option><option>Packaged</option><option>Other</option></select>
+      </div>
+      <div className="food-grid dashboard-food">{filteredFoods.map(food=>{
+        const hoursLeft=Math.max(0,Math.ceil((new Date(food.expiryTime)-Date.now())/3600000));
+        const expiringSoon=hoursLeft<=24;
+        return <article className="food-card" key={food._id}><div className="food-image">{food.image?<img src={food.image} alt={food.foodName}/>:<div className="image-placeholder"><Utensils/><span>Photo not provided</span></div>}<span className="category">{food.category}</span><span className={`expiry-label ${expiringSoon?'soon':''}`}>{expiringSoon?'Expiring soon':'Fresh'}</span></div>
+          <div className="food-body"><h3>{food.foodName}</h3><p><MapPin size={15}/>{food.pickupAddress}</p><div className="food-meta"><span><b>{food.quantity} {food.unit}</b><small>Available</small></span><span><b>{hoursLeft}h</b><small>Until expiry</small></span></div><button className="btn card-btn" onClick={()=>reserve(food._id)}>Reserve pickup</button></div></article>;
+      })}</div>
+      {filteredFoods.length===0&&<div className="empty"><Utensils/><h3>{foods.length?'No donations match those filters':'No available donations yet'}</h3><p>{foods.length?'Try another search or category.':'New donations will appear here when someone shares surplus food.'}</p></div>}</section>
   </DashShell>;
 }
 
